@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>키워드 조합 디자인 기계 | Keyword Combination Design Machine</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Playfair Display, JetBrains Mono, Space Grotesk, Caveat, Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            display: ['Space Grotesk', 'Noto Sans KR', 'sans-serif'],
+            hand: ['Caveat', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #0b0c0e;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121317;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b2e37;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #464b59;
+    }
+
+    /* Custom Range Slider Styling */
+    input[type='range'] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type='range']::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: #27272a;
+    }
+    input[type='range']::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ff5a1f;
+      margin-top: -4.5px;
+      border: 2px solid #0b0c0e;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-orange-500 selection:text-white">
+  <!-- Toast Container (Replaces alert) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Header Bar -->
+  <header class="sticky top-0 z-30 border-b border-zinc-800/90 bg-[#0b0c0e]/95 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FF5A1F] to-amber-500 flex items-center justify-center shadow-lg shadow-orange-500/20 text-zinc-950 font-black text-xs tracking-tighter">
+          SVG×AI
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+              키워드 조합 디자인 기계
+            </h1>
+            <span class="hidden md:inline-block text-[11px] font-mono px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-800">
+              LAYERED VECTOR ENGINE v2.0
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-zinc-400">
+            Keyword Combination Design Machine · Illustrator / Figma 레이어 호환 SVG 생성기
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btnSeasonalPreset"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-[#FF5A1F]/15 hover:bg-[#FF5A1F]/25 active:scale-[0.98] text-xs font-semibold text-[#FF6E3A] border border-[#FF5A1F]/40 transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>🍫</span>
+          <span>시즈널블랜딩 프리셋</span>
+        </button>
+
+        <button
+          id="btnRandomize"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 active:scale-[0.98] text-xs font-medium text-zinc-100 border border-zinc-700 transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>🎲</span>
+          <span>랜덤 조합</span>
+        </button>
+
+        <button
+          id="btnExportPng"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 active:scale-[0.98] text-xs font-medium text-zinc-100 border border-zinc-700 transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>🖼</span>
+          <span>PNG 저장</span>
+        </button>
+
+        <button
+          id="btnExportSvg"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-[#FF5A1F] hover:bg-[#ff6d38] active:scale-[0.98] text-xs font-bold text-zinc-950 transition shadow-md shadow-orange-500/20 flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>✒️</span>
+          <span>편집용 SVG 저장 (AI 레이어 호환)</span>
+        </button>
+
+        <button
+          id="btnDownloadHtml"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-white active:scale-[0.98] text-xs font-semibold text-zinc-950 transition flex items-center gap-1.5 cursor-pointer"
+          title="무료 정적 호스팅(GitHub Pages, Cloudflare Pages, Netlify)에 바로 올릴 수 있는 단일 index.html 저장"
+        >
+          <span>⬇</span>
+          <span class="hidden sm:inline">호스팅용 index.html 저장</span>
+          <span class="sm:hidden">HTML 저장</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Content-First Top Studio Bar: 내용 입력 + 스타일 버튼 바 + 같은 스타일로 출력 -->
+  <section class="border-b border-zinc-800/90 bg-[#101114]/95">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-4 flex flex-col gap-4">
+      <!-- Row 1: 내용 입력 (Content First) & Same-Style Action Controls -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-end">
+        <div class="xl:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="inputMainTitle" class="block text-[11px] font-semibold text-zinc-300 mb-1">
+              01. 메인 문구 (Main Title)
+            </label>
+            <input
+              id="inputMainTitle"
+              type="text"
+              value="SEASONAL BLENDING"
+              placeholder="예: SEASONAL BLENDING"
+              class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-[#FF5A1F] focus:outline-none text-xs text-white font-semibold"
+            />
+          </div>
+
+          <div>
+            <label for="inputSubtitle" class="block text-[11px] font-semibold text-zinc-300 mb-1">
+              02. 이슈 / 서브 라벨 (Issue / Subtext)
+            </label>
+            <input
+              id="inputSubtitle"
+              type="text"
+              value="ISSUE 01"
+              placeholder="예: ISSUE 01"
+              class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-[#FF5A1F] focus:outline-none text-xs text-white"
+            />
+          </div>
+
+          <div>
+            <label for="inputCaption" class="block text-[11px] font-semibold text-zinc-300 mb-1">
+              03. 주제 / 노트 (Topic / Bottom Note)
+            </label>
+            <input
+              id="inputCaption"
+              type="text"
+              value="BOOKS · COFFEE · JOY"
+              placeholder="예: BOOKS · COFFEE · JOY"
+              class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-[#FF5A1F] focus:outline-none text-xs text-white"
+            />
+          </div>
+        </div>
+
+        <!-- Same-Style Output & Style Lock Controls -->
+        <div class="xl:col-span-4 flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <button
+            id="btnStyleLock"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-200 transition flex items-center gap-1.5 shrink-0 cursor-pointer"
+            title="스타일을 고정하면 내용을 바꾸거나 같은 스타일로 출력할 때 선택한 스타일이 유지됩니다"
+          >
+            <span id="iconStyleLock">🔓</span>
+            <span id="labelStyleLock">스타일 고정: OFF</span>
+          </button>
+
+          <button
+            id="btnRenderSameStyle"
+            type="button"
+            class="flex-1 px-3 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 active:scale-[0.98] text-xs font-bold text-zinc-950 transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>↻</span>
+            <span>같은 스타일로 출력</span>
+          </button>
+
+          <button
+            id="btnSameStyleVariation"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-[0.98] border border-zinc-700 text-xs font-semibold text-zinc-100 transition flex items-center gap-1.5 shrink-0 cursor-pointer"
+            title="현재 스타일을 유지하면서 디테일/오브제 바리에이션을 뽑습니다"
+          >
+            <span>✦</span>
+            <span>변형 뽑기</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Content Presets + Style Buttons Bar -->
+      <div class="flex flex-col gap-2.5 pt-2.5 border-t border-zinc-800/70">
+        <!-- Quick Content Chips -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-medium text-zinc-400 mr-1">원고 주제 빠른 입력:</span>
+          <button
+            type="button"
+            onclick="applyContentPreset('SEASONAL BLENDING', 'ISSUE 01', 'BOOKS · COFFEE · JOY')"
+            class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-200 transition cursor-pointer"
+          >
+            ISSUE 01 · BOOKS · COFFEE · JOY
+          </button>
+          <button
+            type="button"
+            onclick="applyContentPreset('SEASONAL BLENDING', 'ISSUE 02', 'CINEMA & JOY')"
+            class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-200 transition cursor-pointer"
+          >
+            ISSUE 02 · CINEMA &amp; JOY
+          </button>
+          <button
+            type="button"
+            onclick="applyContentPreset('SEASONAL BLENDING', 'ISSUE 03', 'QUIET JOY')"
+            class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-200 transition cursor-pointer"
+          >
+            ISSUE 03 · QUIET JOY
+          </button>
+          <button
+            type="button"
+            onclick="applyContentPreset('SEASONAL BLENDING', 'ISSUE 04', 'SEASONAL TASTE & NOTES')"
+            class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-200 transition cursor-pointer"
+          >
+            ISSUE 04 · SEASONAL TASTE
+          </button>
+        </div>
+
+        <!-- 12 Graphic Design Style Buttons Bar (Click to apply style to current content) -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-emerald-400">
+              스타일 버튼 바 — 내용을 넣은 뒤 원하는 스타일 버튼을 클릭하면 같은 스타일로 즉시 출력됩니다
+            </span>
+            <span id="styleButtonCountBadge" class="text-[10px] font-mono text-zinc-400">12 STYLES</span>
+          </div>
+          <div id="styleButtonsBar" class="flex flex-wrap gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main 3-Column Studio Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    
+    <!-- LEFT PANEL (4 cols): 12 Typography Pool, 12 Style Pool & Layout Controls -->
+    <aside class="lg:col-span-4 flex flex-col gap-5">
+      
+      <!-- 1. Typography Pool (12 items) -->
+      <section class="p-4 rounded-2xl bg-zinc-900/75 border border-zinc-800/90">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#FF5A1F]"></span>
+              <h2 class="text-sm font-bold text-white">01. 타이포그래피 키워드</h2>
+              <span id="typoPoolBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300">12</span>
+            </div>
+            <p class="text-[11px] text-zinc-400 mt-0.5">문자 구조 · 정렬 · 서체 성격 중심 (스타일과 중복 배제)</p>
+          </div>
+          <button
+            type="button"
+            onclick="toggleInlineAddForm('typography')"
+            class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-medium text-zinc-200 border border-zinc-700 transition cursor-pointer"
+          >
+            + 키워드 추가
+          </button>
+        </div>
+
+        <!-- Inline Add Form (Typography) -->
+        <form
+          id="inlineFormTypography"
+          class="hidden mb-3 p-3 rounded-xl bg-zinc-950 border border-zinc-800 flex flex-col gap-2"
+        >
+          <div class="grid grid-cols-2 gap-2">
+            <input
+              id="addTypoKr"
+              type="text"
+              required
+              placeholder="한글명 (예: 콘덴스드 산스)"
+              class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-white focus:border-[#FF5A1F] focus:outline-none"
+            />
+            <input
+              id="addTypoEn"
+              type="text"
+              required
+              placeholder="영문명 (예: Condensed)"
+              class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-white focus:border-[#FF5A1F] focus:outline-none"
+            />
+          </div>
+          <input
+            id="addTypoDesc"
+            type="text"
+            required
+            placeholder="특징 설명 (예: 좁은 자폭과 수직 비례 중심 헤드라인)"
+            class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-white focus:border-[#FF5A1F] focus:outline-none"
+          />
+          <input
+            id="addTypoPrompt"
+            type="text"
+            required
+            placeholder="AI 프롬프트 영문 (예: tall condensed sans-serif typography)"
+            class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] font-mono text-zinc-300 focus:border-[#FF5A1F] focus:outline-none"
+          />
+          <div class="flex justify-end gap-1.5 pt-1">
+            <button
+              type="button"
+              onclick="toggleInlineAddForm('typography')"
+              class="px-2.5 py-1 rounded-lg bg-zinc-800 text-[11px] text-zinc-400 hover:text-white cursor-pointer"
+            >
+              취소
+            </button>
+            <button
+              type="submit"
+              class="px-3 py-1 rounded-lg bg-[#FF5A1F] text-[11px] font-bold text-zinc-950 cursor-pointer"
+            >
+              저장
+            </button>
+          </div>
+        </form>
+
+        <div id="typographyPoolList" class="flex flex-col gap-1.5 max-h-[340px] overflow-y-auto pr-1">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- 2. Graphic Style Pool (12 items) -->
+      <section class="p-4 rounded-2xl bg-zinc-900/75 border border-zinc-800/90">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <h2 class="text-sm font-bold text-white">02. 그래픽디자인 스타일 키워드</h2>
+              <span id="stylePoolBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300">12</span>
+            </div>
+            <p class="text-[11px] text-zinc-400 mt-0.5">색감 · 질감 · 조형 언어 중심 (서체 규칙 배제)</p>
+          </div>
+          <button
+            type="button"
+            onclick="toggleInlineAddForm('style')"
+            class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-medium text-zinc-200 border border-zinc-700 transition cursor-pointer"
+          >
+            + 키워드 추가
+          </button>
+        </div>
+
+        <!-- Inline Add Form (Style) -->
+        <form
+          id="inlineFormStyle"
+          class="hidden mb-3 p-3 rounded-xl bg-zinc-950 border border-zinc-800 flex flex-col gap-2"
+        >
+          <div class="grid grid-cols-2 gap-2">
+            <input
+              id="addStyleKr"
+              type="text"
+              required
+              placeholder="한글명 (예: 페이퍼 콜라주)"
+              class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-white focus:border-emerald-400 focus:outline-none"
+            />
+            <input
+              id="addStyleEn"
+              type="text"
+              required
+              placeholder="영문명 (예: Paper Collage)"
+              class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-white focus:border-emerald-400 focus:outline-none"
+            />
+          </div>
+          <input
+            id="addStyleDesc"
+            type="text"
+            required
+            placeholder="특징 설명 (예: 컷아웃 종이 질감과 입체 레이어)"
+            class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-white focus:border-emerald-400 focus:outline-none"
+          />
+          <input
+            id="addStylePrompt"
+            type="text"
+            required
+            placeholder="AI 프롬프트 영문 (예: tactile paper cutout collage graphic style)"
+            class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] font-mono text-zinc-300 focus:border-emerald-400 focus:outline-none"
+          />
+          <div class="flex justify-end gap-1.5 pt-1">
+            <button
+              type="button"
+              onclick="toggleInlineAddForm('style')"
+              class="px-2.5 py-1 rounded-lg bg-zinc-800 text-[11px] text-zinc-400 hover:text-white cursor-pointer"
+            >
+              취소
+            </button>
+            <button
+              type="submit"
+              class="px-3 py-1 rounded-lg bg-emerald-400 text-[11px] font-bold text-zinc-950 cursor-pointer"
+            >
+              저장
+            </button>
+          </div>
+        </form>
+
+        <div id="stylePoolList" class="flex flex-col gap-1.5 max-h-[340px] overflow-y-auto pr-1">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- 3. Layout & Fine-Tuning Parameters -->
+      <section class="p-4 rounded-2xl bg-zinc-900/75 border border-zinc-800/90 flex flex-col gap-4">
+        <div>
+          <h2 class="text-sm font-bold text-white">03. 텍스트 & 레이아웃 파라미터</h2>
+          <p class="text-[11px] text-zinc-400 mt-0.5">문구·비율·자간·스케일 조정 (SVG 벡터 실시간 반영)</p>
+        </div>
+
+        <!-- Text Inputs -->
+        <div class="flex flex-col gap-2.5">
+          <div>
+            <label for="inputMainTitle" class="block text-[11px] font-medium text-zinc-400 mb-1">
+              메인 타이틀 (Main Title)
+            </label>
+            <input
+              id="inputMainTitle"
+              type="text"
+              value="SEASONAL BLENDING"
+              class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-[#FF5A1F] focus:outline-none text-xs text-white font-medium"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="inputSubtitle" class="block text-[11px] font-medium text-zinc-400 mb-1">
+                이슈 / 서브 라벨
+              </label>
+              <input
+                id="inputSubtitle"
+                type="text"
+                value="ISSUE 01 — CURATED TASTE"
+                class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-[#FF5A1F] focus:outline-none text-xs text-white"
+              />
+            </div>
+            <div>
+              <label for="inputCaption" class="block text-[11px] font-medium text-zinc-400 mb-1">
+                하단 캡션 / 태그
+              </label>
+              <input
+                id="inputCaption"
+                type="text"
+                value="BOOKS · COFFEE · QUIET JOY"
+                class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-[#FF5A1F] focus:outline-none text-xs text-white"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Aspect Ratio Toggle -->
+        <div>
+          <span class="block text-[11px] font-medium text-zinc-400 mb-1.5">캔버스 비율 (Artboard Size)</span>
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-950 border border-zinc-800">
+            <button
+              id="btnRatioWide"
+              type="button"
+              onclick="setAspectRatio('16:9')"
+              class="py-2 px-2.5 rounded-lg text-[11px] font-semibold transition cursor-pointer bg-zinc-800 text-white"
+            >
+              1920 × 1080 (16:9)
+            </button>
+            <button
+              id="btnRatioSquare"
+              type="button"
+              onclick="setAspectRatio('1:1')"
+              class="py-2 px-2.5 rounded-lg text-[11px] font-semibold transition cursor-pointer text-zinc-400 hover:text-zinc-200"
+            >
+              1080 × 1080 (1:1)
+            </button>
+          </div>
+        </div>
+
+        <!-- Module Toggle Switches -->
+        <div class="flex flex-col gap-2 pt-1 border-t border-zinc-800/80">
+          <label class="flex items-center justify-between text-xs text-zinc-300 cursor-pointer py-1">
+            <span>860×860 안전 영역 가이드 표시</span>
+            <input id="toggleSafeGuide" type="checkbox" checked class="accent-[#FF5A1F] w-4 h-4 rounded cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between text-xs text-zinc-300 cursor-pointer py-1">
+            <span>4구 오브제 트레이 모듈 표시</span>
+            <input id="toggleTrayModule" type="checkbox" checked class="accent-[#FF5A1F] w-4 h-4 rounded cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between text-xs text-zinc-300 cursor-pointer py-1">
+            <span>중앙 가로 분할선 표시</span>
+            <input id="toggleDividerLine" type="checkbox" checked class="accent-[#FF5A1F] w-4 h-4 rounded cursor-pointer" />
+          </label>
+        </div>
+
+        <!-- Sliders: Title Size, Letter Spacing, Overall Graphic Scale -->
+        <div class="flex flex-col gap-3 pt-2 border-t border-zinc-800/80">
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-zinc-400">타이틀 크기 (Title Size)</span>
+              <span id="valTitleSize" class="font-mono text-zinc-200">54px</span>
+            </div>
+            <input id="sliderTitleSize" type="range" min="28" max="96" value="54" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-zinc-400">자간 확장 (Letter Spacing)</span>
+              <span id="valLetterSpacing" class="font-mono text-zinc-200">12px</span>
+            </div>
+            <input id="sliderLetterSpacing" type="range" min="0" max="32" value="12" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-zinc-400">전체 그래픽 여백 스케일 (Scale)</span>
+              <span id="valGraphicScale" class="font-mono text-zinc-200">90%</span>
+            </div>
+            <input id="sliderGraphicScale" type="range" min="70" max="100" value="90" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Palette Selector Pills -->
+        <div class="pt-2 border-t border-zinc-800/80">
+          <span class="block text-[11px] font-medium text-zinc-400 mb-2">컬러 팔레트 (Color Palette)</span>
+          <div id="palettePills" class="grid grid-cols-2 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- CENTER CANVAS (5 cols): Live Interactive Vector SVG Stage -->
+    <section class="lg:col-span-5 flex flex-col gap-4 lg:sticky lg:top-20">
+      <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/80 border border-zinc-800 shadow-2xl flex flex-col gap-4">
+        <!-- Stage Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-800">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs font-bold text-white">LIVE VECTOR STAGE</span>
+            <span id="stageDimensionsBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-950 text-zinc-400 border border-zinc-800">
+              1920 × 1080 px
+            </span>
+          </div>
+          <span class="text-[11px] font-mono text-zinc-400">
+            &lt;svg&gt; 4-Layer DOM
+          </span>
+        </div>
+
+        <!-- Responsive SVG Artboard Container -->
+        <div class="w-full rounded-xl bg-[#070809] border border-zinc-800/90 p-3 sm:p-5 flex items-center justify-center overflow-hidden">
+          <div id="svgAspectWrapper" class="w-full aspect-video flex items-center justify-center transition-all duration-300">
+            <!-- REAL EDITABLE LAYERED SVG ELEMENT -->
+            <svg
+              id="design-svg"
+              xmlns="http://www.w3.org/2000/svg"
+              xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+              viewBox="0 0 1920 1080"
+              width="100%"
+              height="100%"
+              class="w-full h-full rounded-lg shadow-2xl"
+            >
+              <defs id="svg-defs">
+                <!-- Risograph subtle dot pattern -->
+                <pattern id="risograph-dots" width="12" height="12" patternUnits="userSpaceOnUse">
+                  <circle cx="3" cy="3" r="1.1" fill="#ffffff" fill-opacity="0.09" />
+                  <circle cx="9" cy="9" r="0.9" fill="#000000" fill-opacity="0.16" />
+                </pattern>
+              </defs>
+
+              <!-- LAYER 1: BACKGROUND -->
+              <g id="Layer_1_Background" inkscape:groupmode="layer" inkscape:label="01_Background"></g>
+
+              <!-- LAYER 2: GRAPHIC OBJECTS -->
+              <g id="Layer_2_Graphic_Objects" inkscape:groupmode="layer" inkscape:label="02_Graphic_Objects"></g>
+
+              <!-- LAYER 3: LIVE EDITABLE TYPOGRAPHY -->
+              <g id="Layer_3_Typography" inkscape:groupmode="layer" inkscape:label="03_Typography"></g>
+
+              <!-- LAYER 4: 860x860 SAFE GUIDES -->
+              <g id="Layer_4_Safe_Guides" inkscape:groupmode="layer" inkscape:label="04_Safe_Guides_860x860"></g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Illustrator / Figma Workflow Note -->
+        <div class="p-3 rounded-xl bg-zinc-950/90 border border-zinc-800/80 flex items-start gap-2.5 text-[11px] text-zinc-400 leading-relaxed">
+          <span class="text-sm leading-none mt-0.5">💡</span>
+          <p>
+            <strong class="text-zinc-200">Illustrator / Figma 편집 팁:</strong> 상단의
+            <span class="text-[#FF6E3A] font-semibold">[편집용 SVG 저장]</span>으로 내려받은 파일을 일러스트레이터에서 열면
+            <code class="text-zinc-300">01_Background</code> ~ <code class="text-zinc-300">04_Safe_Guides</code>
+            레이어가 분리되어 있으며, 모든 문구는 아웃라인(곡선)이 아닌 <strong>수정 가능한 라이브 텍스트</strong>로 유지됩니다.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL (3 cols): Combination Badge, Layer Inspector, Prompt & Tokens -->
+    <aside class="lg:col-span-3 flex flex-col gap-5 lg:sticky lg:top-20">
+      
+      <!-- 1. Active Combination Summary Badge -->
+      <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400">ACTIVE COMBINATION</span>
+          <span id="matrixCombinationCount" class="text-[10px] font-mono text-zinc-400 bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">
+            5 × 5 = 25
+          </span>
+        </div>
+        <div class="text-sm font-bold text-white flex flex-wrap items-center gap-1.5">
+          <span id="summaryTypoName" class="text-[#FF6E3A]">Kinetic Display</span>
+          <span class="text-zinc-500">×</span>
+          <span id="summaryStyleName" class="text-emerald-400">Editorial Object Tray</span>
+        </div>
+        <p id="summaryDesc" class="text-[11px] text-zinc-400 mt-1.5 leading-relaxed">
+          초대형 확장 타이포와 4구 오브제 트레이 모듈의 절제된 큐레이션 조합
+        </p>
+      </div>
+
+      <!-- 2. SVG Layer Structure Inspector -->
+      <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs font-bold text-white uppercase tracking-wide">SVG 레이어 구조 인스펙터</h3>
+          <span class="text-[10px] font-mono text-zinc-500">AI / FIGMA</span>
+        </div>
+        <div id="layerInspectorList" class="flex flex-col gap-1.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- 3. AI Image Prompt Assembler -->
+      <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-white">AI 이미지 프롬프트 자동 조립기</h3>
+          <button
+            type="button"
+            onclick="copyTextareaContent('outputPromptText', 'AI 프롬프트가 클립보드에 복사되었습니다!')"
+            class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-[#FF6E3A] border border-zinc-700 transition cursor-pointer"
+          >
+            📋 프롬프트 복사
+          </button>
+        </div>
+        <textarea
+          id="outputPromptText"
+          rows="5"
+          readonly
+          class="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-[11px] font-mono text-zinc-300 leading-relaxed focus:outline-none resize-none"
+        ></textarea>
+      </div>
+
+      <!-- 4. SVG / CSS Design Tokens Preview -->
+      <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-white">SVG / CSS 디자인 토큰</h3>
+          <button
+            type="button"
+            onclick="copyTextareaContent('outputCssTokens', 'CSS 디자인 토큰이 복사되었습니다!')"
+            class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-emerald-400 border border-zinc-700 transition cursor-pointer"
+          >
+            📋 토큰 복사
+          </button>
+        </div>
+        <textarea
+          id="outputCssTokens"
+          rows="6"
+          readonly
+          class="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-[11px] font-mono text-emerald-300/90 leading-relaxed focus:outline-none resize-none"
+        ></textarea>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. DATA POOLS (12 Typography × 12 Graphic Style = 144 Non-Overlapping Combos)
+     * =========================================================================
+     */
+    const DEFAULT_TYPOGRAPHY_POOL = [
+      {
+        id: 'grid-editorial',
+        nameKr: '그리드 에디토리얼',
+        nameEn: 'Grid Editorial',
+        desc: '수학적 그리드 정렬, 절제된 위계, 넉넉한 자간',
+        fontFamily: "'Inter', 'Noto Sans KR', sans-serif",
+        fontWeight: '700',
+        fontStyle: 'normal',
+        defaultSize: 46,
+        defaultSpacing: 8,
+        textTransform: 'uppercase',
+        promptSnippet:
+          'clean Swiss grid editorial typography, mathematical alignment, restrained hierarchy, generous letter-spacing',
+      },
+      {
+        id: 'high-contrast-serif',
+        nameKr: '하이-컨트라스트 세리프',
+        nameEn: 'High-Contrast Serif',
+        desc: '획 대비가 뚜렷한 매거진/큐레이션 에디토리얼 서체',
+        fontFamily: "'Playfair Display', Georgia, serif",
+        fontWeight: '800',
+        fontStyle: 'normal',
+        defaultSize: 54,
+        defaultSpacing: 4,
+        textTransform: 'none',
+        promptSnippet:
+          'high-contrast magazine editorial serif typography, dramatic thick-to-thin stroke contrast, curated publication headline',
+      },
+      {
+        id: 'monospace-technical',
+        nameKr: '모노스페이스 테크니컬',
+        nameEn: 'Monospace Technical',
+        desc: '고정폭 인덱스·메타데이터·라벨링 중심',
+        fontFamily: "'JetBrains Mono', monospace",
+        fontWeight: '700',
+        fontStyle: 'normal',
+        defaultSize: 40,
+        defaultSpacing: 5,
+        textTransform: 'uppercase',
+        promptSnippet:
+          'monospaced technical specimen typography, fixed-width characters, archival index numbering and metadata labels',
+      },
+      {
+        id: 'kinetic-display',
+        nameKr: '키네틱 디스플레이',
+        nameEn: 'Kinetic Display',
+        desc: '초대형 스케일, 프레임 바깥으로 뻗는 확장형 타이포',
+        fontFamily: "'Space Grotesk', 'Inter', sans-serif",
+        fontWeight: '700',
+        fontStyle: 'normal',
+        defaultSize: 54,
+        defaultSpacing: 13,
+        textTransform: 'uppercase',
+        promptSnippet:
+          'bold kinetic display typography, expansive wide letter-spacing stretching across 85% width beyond inner container bounds',
+      },
+      {
+        id: 'hand-lettering',
+        nameKr: '핸드 레터링',
+        nameEn: 'Hand Lettering',
+        desc: '유기적이고 부드러운 아날로그 감성 디스플레이',
+        fontFamily: "'Caveat', cursive",
+        fontWeight: '700',
+        fontStyle: 'normal',
+        defaultSize: 68,
+        defaultSpacing: 3,
+        textTransform: 'none',
+        promptSnippet:
+          'expressive organic hand lettering display typography, warm artisanal brush strokes, signature title treatment',
+      },
+      {
+        id: 'wide-grotesque',
+        nameKr: '와이드 그로테스크',
+        nameEn: 'Wide Grotesque',
+        desc: '수평 확장 비례와 단단한 현대적 산세리프 구조',
+        fontFamily: "'Space Grotesk', 'Noto Sans KR', sans-serif",
+        fontWeight: '700',
+        fontStyle: 'normal',
+        defaultSize: 50,
+        defaultSpacing: 16,
+        textTransform: 'uppercase',
+        promptSnippet:
+          'wide grotesque sans-serif typography, broad horizontal proportions, confident studio poster lettering',
+      },
+      {
+        id: 'brutalist-block',
+        nameKr: '브루탈리스트 블록',
+        nameEn: 'Brutalist Block',
+        desc: '묵직한 블록 매스와 타이트한 수직 리듬의 헤드라인',
+        fontFamily: "'Inter', 'Noto Sans KR', sans-serif",
+        fontWeight: '800',
+        fontStyle: 'normal',
+        defaultSize: 62,
+        defaultSpacing: 2,
+        textTransform: 'uppercase',
+        promptSnippet:
+          'heavy brutalist block typography, dense architectural letterforms, bold monolithic headline presence',
+      },
+      {
+        id: 'split-baseline',
+        nameKr: '스플릿 베이스라인',
+        nameEn: 'Split Baseline',
+        desc: '기준선과 라벨 위치를 분리해 시선 이동을 유도하는 구성',
+        fontFamily: "'Space Grotesk', 'Inter', sans-serif",
+        fontWeight: '600',
+        fontStyle: 'normal',
+        defaultSize: 48,
+        defaultSpacing: 10,
+        textTransform: 'uppercase',
+        promptSnippet:
+          'split baseline editorial typography, offset alignment tension between title and metadata captions',
+      },
+      {
+        id: 'tabular-index',
+        nameKr: '타뷸러 인덱스',
+        nameEn: 'Tabular Index',
+        desc: '이슈 번호·카탈로그 코드·정렬된 인덱스 표기 특화',
+        fontFamily: "'JetBrains Mono', monospace",
+        fontWeight: '500',
+        fontStyle: 'normal',
+        defaultSize: 38,
+        defaultSpacing: 7,
+        textTransform: 'uppercase',
+        promptSnippet:
+          'tabular index typography, structured catalog numbering, aligned technical metadata hierarchy',
+      },
+      {
+        id: 'minimal-sans',
+        nameKr: '모던 산세리프 미니멀',
+        nameEn: 'Minimal Sans',
+        desc: '장식을 덜어낸 깔끔한 기하학적 산세리프 중심',
+        fontFamily: "'Inter', 'Noto Sans KR', sans-serif",
+        fontWeight: '600',
+        fontStyle: 'normal',
+        defaultSize: 44,
+        defaultSpacing: 6,
+        textTransform: 'none',
+        promptSnippet:
+          'clean minimalist sans-serif typography, understated modern proportions, calm editorial legibility',
+      },
+      {
+        id: 'avant-garde-curve',
+        nameKr: '아방가르드 커브',
+        nameEn: 'Avant-Garde Curve',
+        desc: '이탤릭 곡선과 실험적 리듬이 살아 있는 에디토리얼 서체',
+        fontFamily: "'Playfair Display', Georgia, serif",
+        fontWeight: '700',
+        fontStyle: 'italic',
+        defaultSize: 56,
+        defaultSpacing: 5,
+        textTransform: 'none',
+        promptSnippet:
+          'avant-garde italic editorial typography, graceful curved strokes, expressive gallery publication title',
+      },
+      {
+        id: 'editorial-column',
+        nameKr: '에디토리얼 컬럼',
+        nameEn: 'Editorial Column',
+        desc: '칼럼 리듬과 정돈된 여백 밸런스를 맞춘 문고형 타이포',
+        fontFamily: "'Playfair Display', 'Noto Sans KR', serif",
+        fontWeight: '700',
+        fontStyle: 'normal',
+        defaultSize: 48,
+        defaultSpacing: 3,
+        textTransform: 'none',
+        promptSnippet:
+          'editorial column typography, refined literary essay title, balanced margins and calm reading rhythm',
+      },
+    ];
+
+    const DEFAULT_STYLE_POOL = [
+      {
+        id: 'swiss-international',
+        nameKr: '스위스 인터내셔널',
+        nameEn: 'Swiss International',
+        desc: '명쾌한 색면 분할, 기하학적 도형, 정제된 다크/원색 대비',
+        hasGrain: false,
+        paletteId: 'dark-cocoa-orange',
+        promptSnippet:
+          'Swiss International graphic style, crisp geometric color blocking, modular modernist division, high-contrast accent balance',
+      },
+      {
+        id: 'bauhaus-geometric',
+        nameKr: '바우하우스 기하학',
+        nameEn: 'Bauhaus Geometric',
+        desc: '기본 도형 모듈 조합, 구조적 레이어, 절제된 포인트 컬러',
+        hasGrain: false,
+        paletteId: 'forest-amber',
+        promptSnippet:
+          'Bauhaus geometric composition, balanced primary circle, square and triangle modules, architectural layered forms',
+      },
+      {
+        id: 'risograph-print',
+        nameKr: '리소그래프 프린트',
+        nameEn: 'Risograph Print',
+        desc: '미세한 잉크 망점(SVG pattern), 판화적 컬러 겹침과 따뜻한 질감',
+        hasGrain: true,
+        paletteId: 'charcoal-cream',
+        promptSnippet:
+          'Risograph print aesthetic, subtle halftone ink grain texture, tactile overprint color layers, warm analog print finish',
+      },
+      {
+        id: 'neo-brutalism',
+        nameKr: '네오 브루탈리즘',
+        nameEn: 'Neo-Brutalism',
+        desc: '선명한 외곽선(Stroke), 직관적인 프레임 분할, 고채도 포인트',
+        hasGrain: false,
+        paletteId: 'dark-cocoa-orange',
+        promptSnippet:
+          'Neo-Brutalism graphic layout, bold crisp solid stroke borders, raw structured framing, vibrant high-saturation accents',
+      },
+      {
+        id: 'editorial-object-tray',
+        nameKr: '에디토리얼 오브제 트레이',
+        nameEn: 'Editorial Object Tray',
+        desc: '4구 트레이라인·가로 분할선·절제된 다크 톤 배경의 큐레이션 구도',
+        hasGrain: false,
+        paletteId: 'dark-cocoa-orange',
+        promptSnippet:
+          'curated editorial object tray composition, sleek horizontal 4-compartment chocolate box grid with bottom-right slot open, clean horizontal divider line, refined dark background with generous negative space',
+      },
+      {
+        id: 'modern-dark-minimal',
+        nameKr: '모던 다크 미니멀',
+        nameEn: 'Modern Dark Minimal',
+        desc: '깊은 다크 톤과 얇은 헤어라인 프레임, 미니멀 여백 중심',
+        hasGrain: false,
+        paletteId: 'charcoal-cream',
+        promptSnippet:
+          'modern dark minimalist graphic design, deep charcoal ground, ultra-clean hairline framing, quiet negative space',
+      },
+      {
+        id: 'tactile-craft',
+        nameKr: '택타일 크래프트',
+        nameEn: 'Tactile Craft',
+        desc: '공예적 텍스처와 따뜻한 톤 대비, 수작업 아카이브 무드',
+        hasGrain: true,
+        paletteId: 'forest-amber',
+        promptSnippet:
+          'tactile craft graphic style, warm artisanal textures, subtle grain and structured object framing',
+      },
+      {
+        id: 'retro-editorial',
+        nameKr: '레트로 에디토리얼',
+        nameEn: 'Retro Editorial',
+        desc: '빈티지 매거진 프레임과 차분한 코코아·크림 컬러 조화',
+        hasGrain: true,
+        paletteId: 'charcoal-cream',
+        promptSnippet:
+          'retro editorial graphic layout, vintage magazine border rules, warm muted tones and classic print balance',
+      },
+      {
+        id: 'constructivist-grid',
+        nameKr: '컨스트럭티비스트 그리드',
+        nameEn: 'Constructivist Grid',
+        desc: '대각·수직·수평 구조선과 강렬한 모듈 교차 구성',
+        hasGrain: false,
+        paletteId: 'dark-cocoa-orange',
+        promptSnippet:
+          'Constructivist grid graphic style, structural axis lines, intersecting geometric planes and bold focal rhythm',
+      },
+      {
+        id: 'high-energy-poster',
+        nameKr: '하이-에너지 포스터',
+        nameEn: 'High-Energy Poster',
+        desc: '경쾌한 도형 리듬과 선명한 포인트 컬러 대비의 포스터 스타일',
+        hasGrain: false,
+        paletteId: 'forest-amber',
+        promptSnippet:
+          'high-energy contemporary poster design, dynamic geometric accents, lively visual rhythm with structured layout',
+      },
+      {
+        id: 'soft-duotone',
+        nameKr: '소프트 듀오톤',
+        nameEn: 'Soft Duotone',
+        desc: '두 가지 톤의 부드러운 면 분할과 차분한 대비 조합',
+        hasGrain: true,
+        paletteId: 'offwhite-cobalt',
+        promptSnippet:
+          'soft duotone graphic style, harmonious two-tone surface blocks, calm refined visual contrast',
+      },
+      {
+        id: 'archive-curation',
+        nameKr: '아카이브 큐레이션',
+        nameEn: 'Archive Curation',
+        desc: '전시 도록·아카이브 라벨처럼 정갈한 프레임과 인덱싱 구도',
+        hasGrain: false,
+        paletteId: 'offwhite-cobalt',
+        promptSnippet:
+          'archive curation graphic style, museum catalog framing, disciplined alignment and curated object slots',
+      },
+    ];
+
+    const PALETTES = [
+      {
+        id: 'dark-cocoa-orange',
+        name: 'Dark Cocoa × Orange',
+        bg: '#121110',
+        surface: '#1E1B18',
+        text: '#F5F0EB',
+        accent: '#FF5A1F',
+        muted: '#8C827A',
+      },
+      {
+        id: 'charcoal-cream',
+        name: 'Deep Charcoal × Cream',
+        bg: '#16181D',
+        surface: '#22262E',
+        text: '#F4EFE6',
+        accent: '#E6C79C',
+        muted: '#8B929E',
+      },
+      {
+        id: 'forest-amber',
+        name: 'Forest Slate × Amber',
+        bg: '#101917',
+        surface: '#192623',
+        text: '#ECFDF5',
+        accent: '#F59E0B',
+        muted: '#7B938D',
+      },
+      {
+        id: 'offwhite-cobalt',
+        name: 'Off-White × Cobalt',
+        bg: '#F6F5F0',
+        surface: '#E8E6DF',
+        text: '#141518',
+        accent: '#1D4ED8',
+        muted: '#646873',
+      },
+    ];
+
+    /**
+     * =========================================================================
+     * 2. APPLICATION STATE
+     * =========================================================================
+     */
+    const STORAGE_KEYS = {
+      TYPO: 'kcdm_v3_custom_typo',
+      STYLE: 'kcdm_v3_custom_style',
+    };
+
+    const state = {
+      typographyPool: [...DEFAULT_TYPOGRAPHY_POOL],
+      stylePool: [...DEFAULT_STYLE_POOL],
+      selectedTypoId: 'kinetic-display',
+      selectedStyleId: 'editorial-object-tray',
+      selectedPaletteId: 'dark-cocoa-orange',
+      styleLocked: false,
+      styleSeed: 0, // Incremented when clicking '같은 스타일로 출력' or '변형 뽑기'
+      mainTitle: 'SEASONAL BLENDING',
+      subtitle: 'ISSUE 01',
+      caption: 'BOOKS · COFFEE · JOY',
+      aspectRatio: '16:9', // '16:9' (1920x1080) | '1:1' (1080x1080)
+      showSafeGuide: true,
+      showTrayModule: true,
+      showDividerLine: true,
+      titleSize: 54,
+      letterSpacing: 13,
+      graphicScale: 90,
+      layerVisibility: {
+        Layer_1_Background: true,
+        Layer_2_Graphic_Objects: true,
+        Layer_3_Typography: true,
+        Layer_4_Safe_Guides: true,
+      },
+    };
+
+    /**
+     * =========================================================================
+     * 3. INITIALIZATION & EVENT LISTENERS
+     * =========================================================================
+     */
+    function init() {
+      loadCustomKeywordsFromStorage();
+      bindEvents();
+      renderStyleButtonsBar();
+      renderTypographyPool();
+      renderStylePool();
+      renderPalettePills();
+      renderLayerInspector();
+      syncControlsToState();
+      renderSvgArtboard();
+    }
+
+    function loadCustomKeywordsFromStorage() {
+      try {
+        const savedTypo = JSON.parse(localStorage.getItem(STORAGE_KEYS.TYPO) || '[]');
+        const savedStyle = JSON.parse(localStorage.getItem(STORAGE_KEYS.STYLE) || '[]');
+        if (Array.isArray(savedTypo) && savedTypo.length > 0) {
+          state.typographyPool = [...DEFAULT_TYPOGRAPHY_POOL, ...savedTypo];
+        }
+        if (Array.isArray(savedStyle) && savedStyle.length > 0) {
+          state.stylePool = [...DEFAULT_STYLE_POOL, ...savedStyle];
+        }
+      } catch (err) {
+        console.warn('LocalStorage read failed:', err);
+      }
+    }
+
+    function bindEvents() {
+      // Top header buttons
+      document.getElementById('btnSeasonalPreset').addEventListener('click', applySeasonalBlendingPreset);
+      document.getElementById('btnRandomize').addEventListener('click', randomizeDesign);
+      document.getElementById('btnExportPng').addEventListener('click', exportSvgAsPng);
+      document.getElementById('btnExportSvg').addEventListener('click', exportEditableLayeredSvg);
+      document.getElementById('btnDownloadHtml').addEventListener('click', exportSelfContainedHtml);
+
+      // Content-first & Same-style buttons
+      document.getElementById('btnStyleLock').addEventListener('click', toggleStyleLock);
+      document.getElementById('btnRenderSameStyle').addEventListener('click', renderSameStyleNow);
+      document.getElementById('btnSameStyleVariation').addEventListener('click', cycleSameStyleVariation);
+
+      // Inline add keyword forms
+      document.getElementById('inlineFormTypography').addEventListener('submit', handleAddTypography);
+      document.getElementById('inlineFormStyle').addEventListener('submit', handleAddStyle);
+
+      // Text inputs (keep selected style intact)
+      document.getElementById('inputMainTitle').addEventListener('input', (e) => {
+        state.mainTitle = e.target.value;
+        renderSvgArtboard();
+      });
+      document.getElementById('inputSubtitle').addEventListener('input', (e) => {
+        state.subtitle = e.target.value;
+        renderSvgArtboard();
+      });
+      document.getElementById('inputCaption').addEventListener('input', (e) => {
+        state.caption = e.target.value;
+        renderSvgArtboard();
+      });
+
+      // Checkboxes
+      document.getElementById('toggleSafeGuide').addEventListener('change', (e) => {
+        state.showSafeGuide = e.target.checked;
+        state.layerVisibility.Layer_4_Safe_Guides = e.target.checked;
+        renderLayerInspector();
+        renderSvgArtboard();
+      });
+      document.getElementById('toggleTrayModule').addEventListener('change', (e) => {
+        state.showTrayModule = e.target.checked;
+        renderSvgArtboard();
+      });
+      document.getElementById('toggleDividerLine').addEventListener('change', (e) => {
+        state.showDividerLine = e.target.checked;
+        renderSvgArtboard();
+      });
+
+      // Sliders
+      document.getElementById('sliderTitleSize').addEventListener('input', (e) => {
+        state.titleSize = Number(e.target.value);
+        document.getElementById('valTitleSize').textContent = `${state.titleSize}px`;
+        renderSvgArtboard();
+      });
+      document.getElementById('sliderLetterSpacing').addEventListener('input', (e) => {
+        state.letterSpacing = Number(e.target.value);
+        document.getElementById('valLetterSpacing').textContent = `${state.letterSpacing}px`;
+        renderSvgArtboard();
+      });
+      document.getElementById('sliderGraphicScale').addEventListener('input', (e) => {
+        state.graphicScale = Number(e.target.value);
+        document.getElementById('valGraphicScale').textContent = `${state.graphicScale}%`;
+        renderSvgArtboard();
+      });
+    }
+
+    function syncControlsToState() {
+      document.getElementById('inputMainTitle').value = state.mainTitle;
+      document.getElementById('inputSubtitle').value = state.subtitle;
+      document.getElementById('inputCaption').value = state.caption;
+
+      document.getElementById('toggleSafeGuide').checked = state.showSafeGuide;
+      document.getElementById('toggleTrayModule').checked = state.showTrayModule;
+      document.getElementById('toggleDividerLine').checked = state.showDividerLine;
+
+      document.getElementById('sliderTitleSize').value = state.titleSize;
+      document.getElementById('valTitleSize').textContent = `${state.titleSize}px`;
+
+      document.getElementById('sliderLetterSpacing').value = state.letterSpacing;
+      document.getElementById('valLetterSpacing').textContent = `${state.letterSpacing}px`;
+
+      document.getElementById('sliderGraphicScale').value = state.graphicScale;
+      document.getElementById('valGraphicScale').textContent = `${state.graphicScale}%`;
+
+      updateAspectRatioButtons();
+      updateStyleLockButton();
+    }
+
+    /**
+     * =========================================================================
+     * 4. UI POOL, STYLE BUTTON BAR & CONTROL RENDERERS
+     * =========================================================================
+     */
+    function renderStyleButtonsBar() {
+      const bar = document.getElementById('styleButtonsBar');
+      document.getElementById('styleButtonCountBadge').textContent = `${state.stylePool.length} STYLES`;
+
+      bar.innerHTML = state.stylePool
+        .map((style) => {
+          const active = style.id === state.selectedStyleId;
+          return `
+            <button
+              type="button"
+              onclick="applyStyleToCurrentContent('${style.id}')"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer ${
+                active
+                  ? 'bg-emerald-400 text-zinc-950 border-emerald-300 shadow-sm shadow-emerald-400/25'
+                  : 'bg-zinc-900/90 hover:bg-zinc-800 text-zinc-200 border-zinc-800 hover:border-zinc-700'
+              }"
+            >
+              <span>${style.nameKr}</span>
+              <span class="text-[10px] font-mono ${active ? 'text-zinc-900/80' : 'text-zinc-400'}">
+                ${style.nameEn}
+              </span>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function renderTypographyPool() {
+      const list = document.getElementById('typographyPoolList');
+      document.getElementById('typoPoolBadge').textContent = `${state.typographyPool.length}`;
+
+      list.innerHTML = state.typographyPool
+        .map((item) => {
+          const active = item.id === state.selectedTypoId;
+          return `
+            <button
+              type="button"
+              onclick="selectTypography('${item.id}')"
+              class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${
+                active
+                  ? 'bg-[#FF5A1F]/15 border-[#FF5A1F]/70 text-white'
+                  : 'bg-zinc-950/70 border-zinc-800/90 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-900'
+              }"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold truncate">${item.nameKr}</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 ${
+                  active ? 'bg-[#FF5A1F] text-zinc-950 font-bold' : 'bg-zinc-800 text-zinc-400'
+                }">
+                  ${item.nameEn}
+                </span>
+              </div>
+              <p class="text-[11px] text-zinc-400 mt-0.5 truncate">${item.desc}</p>
+            </button>
+          `;
+        })
+        .join('');
+      updateCombinationCounter();
+    }
+
+    function renderStylePool() {
+      const list = document.getElementById('stylePoolList');
+      document.getElementById('stylePoolBadge').textContent = `${state.stylePool.length}`;
+
+      list.innerHTML = state.stylePool
+        .map((item) => {
+          const active = item.id === state.selectedStyleId;
+          return `
+            <button
+              type="button"
+              onclick="applyStyleToCurrentContent('${item.id}')"
+              class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${
+                active
+                  ? 'bg-emerald-500/15 border-emerald-400/70 text-white'
+                  : 'bg-zinc-950/70 border-zinc-800/90 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-900'
+              }"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold truncate">${item.nameKr}</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 ${
+                  active ? 'bg-emerald-400 text-zinc-950 font-bold' : 'bg-zinc-800 text-zinc-400'
+                }">
+                  ${item.nameEn}
+                </span>
+              </div>
+              <p class="text-[11px] text-zinc-400 mt-0.5 truncate">${item.desc}</p>
+            </button>
+          `;
+        })
+        .join('');
+      updateCombinationCounter();
+      renderStyleButtonsBar();
+    }
+
+    function renderPalettePills() {
+      const container = document.getElementById('palettePills');
+      container.innerHTML = PALETTES.map((pal) => {
+        const active = pal.id === state.selectedPaletteId;
+        return `
+          <button
+            type="button"
+            onclick="selectPalette('${pal.id}')"
+            class="px-2.5 py-2 rounded-xl border text-left flex items-center gap-2 transition cursor-pointer ${
+              active
+                ? 'bg-zinc-800 border-white/70 text-white font-semibold'
+                : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700'
+            }"
+          >
+            <span class="flex items-center -space-x-1 shrink-0">
+              <span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background:${pal.bg}"></span>
+              <span class="w-3.5 h-3.5 rounded-full border border-black/30" style="background:${pal.accent}"></span>
+            </span>
+            <span class="text-[11px] truncate">${pal.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderLayerInspector() {
+      const layers = [
+        { id: 'Layer_1_Background', label: '01_Background', tag: 'FILL / PATTERN' },
+        { id: 'Layer_2_Graphic_Objects', label: '02_Graphic_Objects', tag: 'VECTOR SHAPES' },
+        { id: 'Layer_3_Typography', label: '03_Typography', tag: 'LIVE TEXT' },
+        { id: 'Layer_4_Safe_Guides', label: '04_Safe_Guides_860x860', tag: 'CROP GUIDE' },
+      ];
+
+      const container = document.getElementById('layerInspectorList');
+      container.innerHTML = layers
+        .map((layer) => {
+          const visible = state.layerVisibility[layer.id];
+          return `
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800/90 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <button
+                  type="button"
+                  onclick="toggleLayerVisibility('${layer.id}')"
+                  class="text-xs px-1.5 py-0.5 rounded ${
+                    visible ? 'bg-zinc-800 text-white' : 'bg-zinc-900 text-zinc-600'
+                  } cursor-pointer"
+                  title="레이어 표시/숨김 전환"
+                >
+                  ${visible ? '👁' : '🚫'}
+                </button>
+                <span class="font-mono text-[11px] truncate ${visible ? 'text-zinc-200' : 'text-zinc-500 line-through'}">
+                  ${layer.label}
+                </span>
+              </div>
+              <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-400 border border-zinc-800 shrink-0">
+                ${layer.tag}
+              </span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateCombinationCounter() {
+      const t = state.typographyPool.length;
+      const s = state.stylePool.length;
+      document.getElementById('matrixCombinationCount').textContent = `${t} × ${s} = ${t * s}`;
+    }
+
+    /**
+     * =========================================================================
+     * 5. CONTENT-FIRST WORKFLOW, STYLE BUTTONS & CUSTOM KEYWORD ADDITION
+     * =========================================================================
+     */
+    function applyContentPreset(mainTitle, subtitle, caption) {
+      state.mainTitle = mainTitle;
+      state.subtitle = subtitle;
+      state.caption = caption;
+      document.getElementById('inputMainTitle').value = mainTitle;
+      document.getElementById('inputSubtitle').value = subtitle;
+      document.getElementById('inputCaption').value = caption;
+      renderSvgArtboard();
+      showToast(`원고 내용 반영 (${subtitle} · ${caption}) — 현재 스타일 유지`);
+    }
+
+    function applyStyleToCurrentContent(styleId) {
+      const style = state.stylePool.find((s) => s.id === styleId);
+      if (!style) return;
+
+      state.selectedStyleId = styleId;
+      if (!state.styleLocked && style.paletteId) {
+        state.selectedPaletteId = style.paletteId;
+      }
+
+      renderStylePool();
+      renderPalettePills();
+      renderSvgArtboard();
+      showToast(`"${style.nameKr}" 스타일로 출력 완료`);
+    }
+
+    function toggleStyleLock() {
+      state.styleLocked = !state.styleLocked;
+      updateStyleLockButton();
+      showToast(
+        state.styleLocked
+          ? '🔒 스타일 고정 ON: 내용을 바꿔도 현재 스타일과 팔레트가 유지됩니다.'
+          : '🔓 스타일 고정 OFF: 스타일 버튼 클릭 시 해당 스타일 기본 팔레트도 함께 적용됩니다.'
+      );
+    }
+
+    function updateStyleLockButton() {
+      const btn = document.getElementById('btnStyleLock');
+      const icon = document.getElementById('iconStyleLock');
+      const label = document.getElementById('labelStyleLock');
+
+      if (state.styleLocked) {
+        btn.className =
+          'px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-xs font-bold text-amber-300 transition flex items-center gap-1.5 shrink-0 cursor-pointer';
+        icon.textContent = '🔒';
+        label.textContent = '스타일 고정: ON';
+      } else {
+        btn.className =
+          'px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-200 transition flex items-center gap-1.5 shrink-0 cursor-pointer';
+        icon.textContent = '🔓';
+        label.textContent = '스타일 고정: OFF';
+      }
+    }
+
+    function renderSameStyleNow() {
+      const { style } = getActiveSelection();
+      renderSvgArtboard();
+      showToast(`↻ "${style.nameKr}" 스타일로 현재 원고 재출력 완료`);
+    }
+
+    function cycleSameStyleVariation() {
+      state.styleSeed = (state.styleSeed + 1) % 3;
+      const { style } = getActiveSelection();
+      renderSvgArtboard();
+      showToast(`✦ "${style.nameKr}" 스타일 바리에이션 #${state.styleSeed + 1} 출력`);
+    }
+
+    function selectTypography(id) {
+      state.selectedTypoId = id;
+      const typo = state.typographyPool.find((t) => t.id === id);
+      if (typo) {
+        state.titleSize = typo.defaultSize;
+        state.letterSpacing = typo.defaultSpacing;
+        syncControlsToState();
+      }
+      renderTypographyPool();
+      renderSvgArtboard();
+    }
+
+    function selectPalette(id) {
+      state.selectedPaletteId = id;
+      renderPalettePills();
+      renderSvgArtboard();
+    }
+
+    function setAspectRatio(ratio) {
+      state.aspectRatio = ratio;
+      updateAspectRatioButtons();
+      renderSvgArtboard();
+    }
+
+    function updateAspectRatioButtons() {
+      const btnWide = document.getElementById('btnRatioWide');
+      const btnSquare = document.getElementById('btnRatioSquare');
+      const wrapper = document.getElementById('svgAspectWrapper');
+      const badge = document.getElementById('stageDimensionsBadge');
+
+      if (state.aspectRatio === '16:9') {
+        btnWide.className = 'py-2 px-2.5 rounded-lg text-[11px] font-semibold transition cursor-pointer bg-zinc-800 text-white';
+        btnSquare.className = 'py-2 px-2.5 rounded-lg text-[11px] font-semibold transition cursor-pointer text-zinc-400 hover:text-zinc-200';
+        wrapper.className = 'w-full aspect-video flex items-center justify-center transition-all duration-300';
+        badge.textContent = '1920 × 1080 px';
+      } else {
+        btnSquare.className = 'py-2 px-2.5 rounded-lg text-[11px] font-semibold transition cursor-pointer bg-zinc-800 text-white';
+        btnWide.className = 'py-2 px-2.5 rounded-lg text-[11px] font-semibold transition cursor-pointer text-zinc-400 hover:text-zinc-200';
+        wrapper.className = 'w-full max-w-[480px] aspect-square flex items-center justify-center transition-all duration-300';
+        badge.textContent = '1080 × 1080 px';
+      }
+    }
+
+    function toggleLayerVisibility(layerId) {
+      state.layerVisibility[layerId] = !state.layerVisibility[layerId];
+      if (layerId === 'Layer_4_Safe_Guides') {
+        state.showSafeGuide = state.layerVisibility[layerId];
+        document.getElementById('toggleSafeGuide').checked = state.showSafeGuide;
+      }
+      renderLayerInspector();
+      renderSvgArtboard();
+    }
+
+    function toggleInlineAddForm(type) {
+      const formId = type === 'typography' ? 'inlineFormTypography' : 'inlineFormStyle';
+      document.getElementById(formId).classList.toggle('hidden');
+    }
+
+    function handleAddTypography(e) {
+      e.preventDefault();
+      const nameKr = document.getElementById('addTypoKr').value.trim();
+      const nameEn = document.getElementById('addTypoEn').value.trim();
+      const desc = document.getElementById('addTypoDesc').value.trim();
+      const promptSnippet = document.getElementById('addTypoPrompt').value.trim();
+
+      const newItem = {
+        id: 'custom-typo-' + Date.now(),
+        nameKr,
+        nameEn,
+        desc,
+        fontFamily: "'Inter', 'Noto Sans KR', sans-serif",
+        fontWeight: '700',
+        fontStyle: 'normal',
+        defaultSize: 50,
+        defaultSpacing: 8,
+        textTransform: 'uppercase',
+        promptSnippet,
+      };
+
+      state.typographyPool.push(newItem);
+      const customOnly = state.typographyPool.filter((item) => item.id.startsWith('custom-'));
+      localStorage.setItem(STORAGE_KEYS.TYPO, JSON.stringify(customOnly));
+
+      e.target.reset();
+      toggleInlineAddForm('typography');
+      selectTypography(newItem.id);
+      showToast(`✨ 타이포 키워드 "${nameKr}" 추가 완료`);
+    }
+
+    function handleAddStyle(e) {
+      e.preventDefault();
+      const nameKr = document.getElementById('addStyleKr').value.trim();
+      const nameEn = document.getElementById('addStyleEn').value.trim();
+      const desc = document.getElementById('addStyleDesc').value.trim();
+      const promptSnippet = document.getElementById('addStylePrompt').value.trim();
+
+      const newItem = {
+        id: 'custom-style-' + Date.now(),
+        nameKr,
+        nameEn,
+        desc,
+        hasGrain: false,
+        paletteId: state.selectedPaletteId,
+        promptSnippet,
+      };
+
+      state.stylePool.push(newItem);
+      const customOnly = state.stylePool.filter((item) => item.id.startsWith('custom-'));
+      localStorage.setItem(STORAGE_KEYS.STYLE, JSON.stringify(customOnly));
+
+      e.target.reset();
+      toggleInlineAddForm('style');
+      applyStyleToCurrentContent(newItem.id);
+      showToast(`✨ 스타일 키워드 "${nameKr}" 추가 및 적용 완료`);
+    }
+
+    function applySeasonalBlendingPreset() {
+      state.selectedTypoId = 'kinetic-display';
+      state.selectedStyleId = 'editorial-object-tray';
+      state.selectedPaletteId = 'dark-cocoa-orange';
+      state.styleLocked = true;
+      state.styleSeed = 0;
+      state.aspectRatio = '16:9';
+      state.showSafeGuide = true;
+      state.showTrayModule = true;
+      state.showDividerLine = true;
+      state.layerVisibility.Layer_4_Safe_Guides = true;
+      state.mainTitle = 'SEASONAL BLENDING';
+      state.subtitle = 'ISSUE 01';
+      state.caption = 'BOOKS · COFFEE · JOY';
+      state.titleSize = 54;
+      state.letterSpacing = 13;
+      state.graphicScale = 90;
+
+      syncControlsToState();
+      renderTypographyPool();
+      renderStylePool();
+      renderPalettePills();
+      renderLayerInspector();
+      renderSvgArtboard();
+      showToast('🍫 시즈널블랜딩 프리셋 (1920×1080 / 860 안전영역 / 4구 트레이) 적용');
+    }
+
+    function randomizeDesign() {
+      const randTypo = state.typographyPool[Math.floor(Math.random() * state.typographyPool.length)];
+      const randStyle = state.stylePool[Math.floor(Math.random() * state.stylePool.length)];
+      const randPal = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+
+      state.selectedTypoId = randTypo.id;
+      if (!state.styleLocked) {
+        state.selectedStyleId = randStyle.id;
+        state.selectedPaletteId = randPal.id;
+      }
+      state.titleSize = randTypo.defaultSize;
+      state.letterSpacing = randTypo.defaultSpacing;
+
+      syncControlsToState();
+      renderTypographyPool();
+      renderStylePool();
+      renderPalettePills();
+      renderSvgArtboard();
+      showToast(`🎲 조합 업데이트: ${randTypo.nameKr} × ${getActiveSelection().style.nameKr}`);
+    }
+
+    /**
+     * =========================================================================
+     * 6. REAL-TIME LAYERED VECTOR SVG RENDERING ENGINE (12 Styles + Seed Variations)
+     * =========================================================================
+     */
+    function escapeXml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function getActiveSelection() {
+      const typo = state.typographyPool.find((t) => t.id === state.selectedTypoId) || state.typographyPool[0];
+      const style = state.stylePool.find((s) => s.id === state.selectedStyleId) || state.stylePool[0];
+      const palette = PALETTES.find((p) => p.id === state.selectedPaletteId) || PALETTES[0];
+      return { typo, style, palette };
+    }
+
+    function renderSvgArtboard() {
+      const { typo, style, palette } = getActiveSelection();
+      const svg = document.getElementById('design-svg');
+
+      const isWide = state.aspectRatio === '16:9';
+      const W = isWide ? 1920 : 1080;
+      const H = 1080;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const cx = W / 2;
+      const cy = H / 2;
+      const safeSize = 860;
+      const safeX = cx - safeSize / 2;
+      const safeY = cy - safeSize / 2;
+
+      // Scale transform around canvas center (e.g. 90% margin scale)
+      const scale = state.graphicScale / 100;
+      const scaleTransform = `translate(${cx}, ${cy}) scale(${scale}) translate(${-cx}, ${-cy})`;
+      const seedShift = (state.styleSeed - 1) * 14;
+
+      // -----------------------------------------------------------------------
+      // LAYER 1: BACKGROUND
+      // -----------------------------------------------------------------------
+      const layer1 = document.getElementById('Layer_1_Background');
+      layer1.style.display = state.layerVisibility.Layer_1_Background ? 'inline' : 'none';
+      layer1.innerHTML = `
+        <rect id="bg-base" x="0" y="0" width="${W}" height="${H}" fill="${palette.bg}" />
+        ${
+          style.hasGrain
+            ? `<rect id="bg-risograph-grain" x="0" y="0" width="${W}" height="${H}" fill="url(#risograph-dots)" />`
+            : ''
+        }
+      `;
+
+      // -----------------------------------------------------------------------
+      // LAYER 2: GRAPHIC OBJECTS (12 Distinct Style Compositions + Divider + 4-Slot Tray)
+      // -----------------------------------------------------------------------
+      const layer2 = document.getElementById('Layer_2_Graphic_Objects');
+      layer2.style.display = state.layerVisibility.Layer_2_Graphic_Objects ? 'inline' : 'none';
+
+      let styleVectors = '';
+
+      if (style.id === 'swiss-international') {
+        styleVectors = `
+          <g id="swiss-grid-elements">
+            <rect x="${safeX}" y="${safeY}" width="18" height="18" fill="${palette.accent}" />
+            <line x1="${safeX + 260 + seedShift}" y1="${safeY}" x2="${safeX + 260 + seedShift}" y2="${safeY + safeSize}" stroke="${palette.muted}" stroke-width="1" stroke-opacity="0.28" />
+            <rect x="${safeX + safeSize - 110}" y="${safeY + 12}" width="110" height="4" fill="${palette.accent}" />
+          </g>
+        `;
+      } else if (style.id === 'bauhaus-geometric') {
+        styleVectors = `
+          <g id="bauhaus-modules">
+            <circle cx="${safeX + safeSize - 130 + seedShift}" cy="${safeY + 150}" r="88" fill="${palette.accent}" fill-opacity="0.16" />
+            <rect x="${safeX + 36}" y="${safeY + safeSize - 190}" width="130" height="130" fill="${palette.surface}" />
+            <polygon points="${safeX + safeSize - 40},${safeY + safeSize - 40} ${safeX + safeSize - 160},${safeY + safeSize - 40} ${safeX + safeSize - 40},${safeY + safeSize - 160}" fill="${palette.accent}" fill-opacity="0.32" />
+          </g>
+        `;
+      } else if (style.id === 'risograph-print') {
+        styleVectors = `
+          <g id="risograph-overprint-shapes">
+            <circle cx="${cx - 45 + seedShift}" cy="${cy - 10}" r="185" fill="${palette.accent}" fill-opacity="0.14" />
+            <circle cx="${cx + 45 - seedShift}" cy="${cy + 15}" r="185" fill="${palette.surface}" fill-opacity="0.65" />
+          </g>
+        `;
+      } else if (style.id === 'neo-brutalism') {
+        styleVectors = `
+          <g id="neo-brutalist-frames">
+            <rect x="${safeX + 16}" y="${safeY + 16}" width="${safeSize - 32}" height="${safeSize - 32}" fill="none" stroke="${palette.accent}" stroke-width="5" />
+            <rect x="${safeX + 16}" y="${safeY + 16}" width="${safeSize - 32}" height="58" fill="${palette.accent}" fill-opacity="0.16" />
+          </g>
+        `;
+      } else if (style.id === 'editorial-object-tray') {
+        styleVectors = `
+          <g id="editorial-framing-marks">
+            <line x1="${safeX}" y1="${safeY + 46}" x2="${safeX + safeSize}" y2="${safeY + 46}" stroke="${palette.muted}" stroke-width="1" stroke-opacity="0.28" />
+            <line x1="${safeX}" y1="${safeY + safeSize - 46}" x2="${safeX + safeSize}" y2="${safeY + safeSize - 46}" stroke="${palette.muted}" stroke-width="1" stroke-opacity="0.28" />
+          </g>
+        `;
+      } else if (style.id === 'modern-dark-minimal') {
+        styleVectors = `
+          <g id="modern-dark-minimal-lines">
+            <rect x="${safeX + 28}" y="${safeY + 28}" width="${safeSize - 56}" height="${safeSize - 56}" fill="none" stroke="${palette.muted}" stroke-width="1" stroke-opacity="0.32" />
+            <line x1="${cx}" y1="${safeY + 28}" x2="${cx}" y2="${safeY + 76}" stroke="${palette.accent}" stroke-width="1.5" />
+          </g>
+        `;
+      } else if (style.id === 'tactile-craft') {
+        styleVectors = `
+          <g id="tactile-craft-marks">
+            <rect x="${safeX + 20}" y="${safeY + 20}" width="${safeSize - 40}" height="${safeSize - 40}" rx="12" fill="none" stroke="${palette.accent}" stroke-width="1.5" stroke-dasharray="10 6" stroke-opacity="0.5" />
+            <circle cx="${safeX + 64 + seedShift}" cy="${safeY + 84}" r="10" fill="none" stroke="${palette.accent}" stroke-width="1.5" />
+          </g>
+        `;
+      } else if (style.id === 'retro-editorial') {
+        styleVectors = `
+          <g id="retro-editorial-frame">
+            <rect x="${safeX + 12}" y="${safeY + 12}" width="${safeSize - 24}" height="${safeSize - 24}" fill="none" stroke="${palette.accent}" stroke-width="2" stroke-opacity="0.65" />
+            <rect x="${safeX + 20}" y="${safeY + 20}" width="${safeSize - 40}" height="${safeSize - 40}" fill="none" stroke="${palette.muted}" stroke-width="1" stroke-opacity="0.4" />
+          </g>
+        `;
+      } else if (style.id === 'constructivist-grid') {
+        styleVectors = `
+          <g id="constructivist-axes">
+            <line x1="${safeX}" y1="${safeY + 90}" x2="${safeX + safeSize}" y2="${safeY + safeSize - 90}" stroke="${palette.accent}" stroke-width="1.5" stroke-opacity="0.35" />
+            <rect x="${safeX + safeSize - 84}" y="${safeY + 56 + seedShift}" width="64" height="64" fill="${palette.accent}" fill-opacity="0.22" />
+          </g>
+        `;
+      } else if (style.id === 'high-energy-poster') {
+        styleVectors = `
+          <g id="high-energy-shapes">
+            <circle cx="${safeX + 95}" cy="${safeY + 115 + seedShift}" r="42" fill="${palette.accent}" fill-opacity="0.24" />
+            <rect x="${safeX + safeSize - 140}" y="${safeY + 72}" width="110" height="24" rx="12" fill="${palette.accent}" fill-opacity="0.35" />
+          </g>
+        `;
+      } else if (style.id === 'soft-duotone') {
+        styleVectors = `
+          <g id="soft-duotone-planes">
+            <rect x="${safeX}" y="${safeY}" width="${safeSize / 2 + seedShift}" height="${safeSize}" fill="${palette.accent}" fill-opacity="0.06" />
+            <circle cx="${cx + 180}" cy="${cy - 140}" r="72" fill="${palette.accent}" fill-opacity="0.14" />
+          </g>
+        `;
+      } else if (style.id === 'archive-curation') {
+        styleVectors = `
+          <g id="archive-curation-grid">
+            <rect x="${safeX}" y="${safeY}" width="${safeSize}" height="${safeSize}" fill="none" stroke="${palette.muted}" stroke-width="1.2" stroke-opacity="0.45" />
+            <line x1="${safeX}" y1="${safeY + 64}" x2="${safeX + safeSize}" y2="${safeY + 64}" stroke="${palette.muted}" stroke-width="1" stroke-opacity="0.35" />
+            <line x1="${safeX}" y1="${safeY + safeSize - 64}" x2="${safeX + safeSize}" y2="${safeY + safeSize - 64}" stroke="${palette.muted}" stroke-width="1" stroke-opacity="0.35" />
+          </g>
+        `;
+      }
+
+      // Horizontal Center Divider Line (with symmetric top/bottom space)
+      const dividerSvg = state.showDividerLine
+        ? `<line id="center-horizontal-divider" x1="${safeX}" y1="${cy}" x2="${safeX + safeSize}" y2="${cy}" stroke="${palette.muted}" stroke-width="1.25" stroke-opacity="0.45" />`
+        : '';
+
+      // Horizontal 4-Compartment Chocolate Box Tray Module (Lower half, bottom-right slot intentionally open/empty)
+      let traySvg = '';
+      if (state.showTrayModule) {
+        const boxW = 540;
+        const boxH = 224;
+        const boxX = cx - boxW / 2;
+        const boxY = cy + 68;
+        const pad = 16;
+        const gap = 12;
+        const cellW = (boxW - pad * 2 - gap) / 2;
+        const cellH = (boxH - pad * 2 - gap) / 2;
+
+        const c1X = boxX + pad;
+        const c2X = boxX + pad + cellW + gap;
+        const r1Y = boxY + pad;
+        const r2Y = boxY + pad + cellH + gap;
+
+        const slot1Shape =
+          state.styleSeed === 1
+            ? `<circle cx="${c1X + cellW / 2}" cy="${r1Y + cellH / 2}" r="22" fill="${palette.accent}" fill-opacity="0.22" />`
+            : `<rect x="${c1X + 18}" y="${r1Y + 14}" width="${cellW - 36}" height="${cellH - 28}" rx="3" fill="${palette.muted}" fill-opacity="0.24" />
+               <line x1="${c1X + 28}" y1="${r1Y + 24}" x2="${c1X + cellW - 28}" y2="${r1Y + cellH - 24}" stroke="${palette.accent}" stroke-width="1.2" stroke-opacity="0.55" />`;
+
+        const slot2Shape =
+          state.styleSeed === 2
+            ? `<rect x="${c2X + 24}" y="${r1Y + 16}" width="${cellW - 48}" height="${cellH - 32}" rx="4" fill="${palette.accent}" fill-opacity="0.2" />`
+            : `<circle cx="${c2X + cellW / 2}" cy="${r1Y + cellH / 2}" r="24" fill="${palette.muted}" fill-opacity="0.26" />
+               <circle cx="${c2X + cellW / 2}" cy="${r1Y + cellH / 2}" r="10" fill="none" stroke="${palette.accent}" stroke-width="1.2" stroke-opacity="0.65" />`;
+
+        traySvg = `
+          <g id="chocolate-box-4-compartment">
+            <!-- Outer Box Frame -->
+            <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="6" fill="${palette.surface}" stroke="${palette.muted}" stroke-width="1.5" stroke-opacity="0.55" />
+            
+            <!-- Slot 1 (Top-Left: Filled Object) -->
+            <rect x="${c1X}" y="${r1Y}" width="${cellW}" height="${cellH}" rx="4" fill="${palette.bg}" stroke="${palette.muted}" stroke-width="1" stroke-opacity="0.35" />
+            ${slot1Shape}
+
+            <!-- Slot 2 (Top-Right: Filled Object) -->
+            <rect x="${c2X}" y="${r1Y}" width="${cellW}" height="${cellH}" rx="4" fill="${palette.bg}" stroke="${palette.muted}" stroke-width="1" stroke-opacity="0.35" />
+            ${slot2Shape}
+
+            <!-- Slot 3 (Bottom-Left: Filled Object) -->
+            <rect x="${c1X}" y="${r2Y}" width="${cellW}" height="${cellH}" rx="4" fill="${palette.bg}" stroke="${palette.muted}" stroke-width="1" stroke-opacity="0.35" />
+            <rect x="${c1X + 22}" y="${r2Y + 16}" width="${cellW - 44}" height="${cellH - 32}" rx="12" fill="${palette.muted}" fill-opacity="0.24" />
+
+            <!-- Slot 4 (Bottom-Right: Intentionally Open / Empty Accented Slot) -->
+            <rect x="${c2X}" y="${r2Y}" width="${cellW}" height="${cellH}" rx="4" fill="none" stroke="${palette.accent}" stroke-width="1.5" stroke-dasharray="5 4" stroke-opacity="0.85" />
+            <circle cx="${c2X + cellW / 2}" cy="${r2Y + cellH / 2}" r="4" fill="${palette.accent}" fill-opacity="0.8" />
+          </g>
+        `;
+      }
+
+      layer2.innerHTML = `
+        <g id="graphic-objects-scaled" transform="${scaleTransform}">
+          ${styleVectors}
+          ${dividerSvg}
+          ${traySvg}
+        </g>
+      `;
+
+      // -----------------------------------------------------------------------
+      // LAYER 3: LIVE EDITABLE TYPOGRAPHY (<text> elements, NOT paths)
+      // -----------------------------------------------------------------------
+      const layer3 = document.getElementById('Layer_3_Typography');
+      layer3.style.display = state.layerVisibility.Layer_3_Typography ? 'inline' : 'none';
+
+      const formattedTitle =
+        typo.textTransform === 'uppercase' ? state.mainTitle.toUpperCase() : state.mainTitle;
+      const formattedSub = state.subtitle.toUpperCase();
+      const formattedCaption = state.caption.toUpperCase();
+
+      // Position main title in upper half above the center divider so it spans ~85% width cleanly
+      const titleY = state.showTrayModule ? cy - 115 : cy + 16;
+      const subY = safeY + 32;
+      const capY = safeY + safeSize - 18;
+
+      layer3.innerHTML = `
+        <g id="typography-scaled" transform="${scaleTransform}">
+          <!-- Issue / Sub Label -->
+          <text
+            id="text-issue-label"
+            x="${safeX}"
+            y="${subY}"
+            fill="${palette.muted}"
+            font-family="'JetBrains Mono', monospace"
+            font-size="18"
+            font-weight="600"
+            letter-spacing="4"
+            text-anchor="start"
+          >${escapeXml(formattedSub)}</text>
+
+          <!-- Combination Tag -->
+          <text
+            id="text-matrix-tag"
+            x="${safeX + safeSize}"
+            y="${subY}"
+            fill="${palette.accent}"
+            font-family="'JetBrains Mono', monospace"
+            font-size="16"
+            font-weight="700"
+            letter-spacing="2"
+            text-anchor="end"
+          >${escapeXml(typo.nameEn.toUpperCase())} × ${escapeXml(style.nameEn.toUpperCase())}</text>
+
+          <!-- Main Display Title (Spans wide across/beyond inner box) -->
+          <text
+            id="text-main-title"
+            x="${cx}"
+            y="${titleY}"
+            fill="${palette.accent}"
+            font-family="${escapeXml(typo.fontFamily)}"
+            font-size="${state.titleSize}"
+            font-weight="${typo.fontWeight}"
+            font-style="${typo.fontStyle}"
+            letter-spacing="${state.letterSpacing}"
+            text-anchor="middle"
+          >${escapeXml(formattedTitle)}</text>
+
+          <!-- Bottom Caption / Keywords -->
+          <text
+            id="text-bottom-caption"
+            x="${cx}"
+            y="${capY}"
+            fill="${palette.text}"
+            font-family="'Inter', 'Noto Sans KR', sans-serif"
+            font-size="19"
+            font-weight="500"
+            letter-spacing="5"
+            text-anchor="middle"
+          >${escapeXml(formattedCaption)}</text>
+        </g>
+      `;
+
+      // -----------------------------------------------------------------------
+      // LAYER 4: 860x860 SAFE GUIDES & CORNER CROP MARKS
+      // -----------------------------------------------------------------------
+      const layer4 = document.getElementById('Layer_4_Safe_Guides');
+      layer4.style.display = state.layerVisibility.Layer_4_Safe_Guides ? 'inline' : 'none';
+
+      const markLen = 22;
+      layer4.innerHTML = `
+        <g id="safe-zone-860x860">
+          <rect
+            x="${safeX}"
+            y="${safeY}"
+            width="${safeSize}"
+            height="${safeSize}"
+            fill="none"
+            stroke="#38BDF8"
+            stroke-width="1.5"
+            stroke-dasharray="8 6"
+            stroke-opacity="0.75"
+          />
+          <!-- Corner Crop Marks -->
+          <path d="M ${safeX} ${safeY + markLen} L ${safeX} ${safeY} L ${safeX + markLen} ${safeY}" fill="none" stroke="#38BDF8" stroke-width="2.5" />
+          <path d="M ${safeX + safeSize - markLen} ${safeY} L ${safeX + safeSize} ${safeY} L ${safeX + safeSize} ${safeY + markLen}" fill="none" stroke="#38BDF8" stroke-width="2.5" />
+          <path d="M ${safeX} ${safeY + safeSize - markLen} L ${safeX} ${safeY + safeSize} L ${safeX + markLen} ${safeY + safeSize}" fill="none" stroke="#38BDF8" stroke-width="2.5" />
+          <path d="M ${safeX + safeSize - markLen} ${safeY + safeSize} L ${safeX + safeSize} ${safeY + safeSize} L ${safeX + safeSize} ${safeY + safeSize - markLen}" fill="none" stroke="#38BDF8" stroke-width="2.5" />
+          <text
+            x="${safeX + 10}"
+            y="${safeY - 10}"
+            fill="#38BDF8"
+            font-family="'JetBrains Mono', monospace"
+            font-size="14"
+            font-weight="600"
+          >SAFE AREA 860 × 860 (1:1 THUMBNAIL CROP)</text>
+        </g>
+      `;
+
+      // Update Right Panel Summaries & Code Outputs
+      updateRightPanelOutputs(typo, style, palette, W, H);
+    }
+
+    /**
+     * =========================================================================
+     * 7. RIGHT PANEL OUTPUT GENERATORS (Summary, AI Prompt, CSS Tokens)
+     * =========================================================================
+     */
+    function updateRightPanelOutputs(typo, style, palette, W, H) {
+      document.getElementById('summaryTypoName').textContent = typo.nameEn;
+      document.getElementById('summaryStyleName').textContent = style.nameEn;
+      document.getElementById('summaryDesc').textContent = `${typo.desc} + ${style.desc}`;
+
+      // 1. AI Image Generation Prompt Assembler
+      const ratioDesc =
+        state.aspectRatio === '16:9'
+          ? '16:9 widescreen composition (1920x1080) with all core graphics and typography centered inside an 860x860 square safe zone'
+          : '1:1 square editorial composition (1080x1080) with balanced negative space';
+
+      const promptText = [
+        `Minimalist contemporary designer thumbnail featuring "${state.mainTitle}" (${state.subtitle}) and theme "${state.caption}".`,
+        `[TYPOGRAPHY]: ${typo.promptSnippet}.`,
+        `[GRAPHIC STYLE & COMPOSITION]: ${style.promptSnippet}.`,
+        `[PALETTE & FRAMING]: Deep background ${palette.bg} with vibrant ${palette.accent} accent highlights and ${palette.text} secondary typography, ${ratioDesc}, ${state.graphicScale}% graphic scale margin, clean editorial art direction.`,
+      ].join(' ');
+
+      document.getElementById('outputPromptText').value = promptText;
+
+      // 2. CSS / SVG Design Tokens
+      const cssTokens = `:root {
+  /* Combination: ${typo.nameEn} × ${style.nameEn} */
+  --artboard-size: ${W}px ${H}px;
+  --safe-zone: 860px 860px;
+  --graphic-scale: ${state.graphicScale}%;
+
+  /* Color Tokens (${palette.name}) */
+  --color-bg: ${palette.bg};
+  --color-surface: ${palette.surface};
+  --color-text: ${palette.text};
+  --color-accent: ${palette.accent};
+  --color-muted: ${palette.muted};
+
+  /* Typography Tokens (${typo.nameEn}) */
+  --font-display: ${typo.fontFamily};
+  --title-size: ${state.titleSize}px;
+  --title-tracking: ${state.letterSpacing}px;
+}`;
+
+      document.getElementById('outputCssTokens').value = cssTokens;
+    }
+
+    /**
+     * =========================================================================
+     * 8. LAYERED EDITABLE SVG, PNG & SELF-HOSTING HTML EXPORTERS
+     * =========================================================================
+     */
+    function exportSvgAsPng() {
+      const svgEl = document.getElementById('design-svg');
+      const { typo, style } = getActiveSelection();
+      const viewBox = svgEl.getAttribute('viewBox') || '0 0 1920 1080';
+      const [, , wStr, hStr] = viewBox.split(' ');
+      const w = Number(wStr) || 1920;
+      const h = Number(hStr) || 1080;
+
+      const clonedSvg = svgEl.cloneNode(true);
+      clonedSvg.setAttribute('width', String(w));
+      clonedSvg.setAttribute('height', String(h));
+      clonedSvg.removeAttribute('class');
+
+      const svgString = new XMLSerializer().serializeToString(clonedSvg);
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+
+        canvas.toBlob((pngBlob) => {
+          if (!pngBlob) {
+            showToast('PNG 변환 중 오류가 발생했습니다.');
+            return;
+          }
+          const pngUrl = URL.createObjectURL(pngBlob);
+          const a = document.createElement('a');
+          a.href = pngUrl;
+          a.download = `${typo.id}-${style.id}-${w}x${h}.png`;
+          a.click();
+          URL.revokeObjectURL(pngUrl);
+          showToast(`🖼 PNG 이미지(${w}×${h})가 저장되었습니다!`);
+        }, 'image/png');
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        showToast('PNG 렌더링에 실패했습니다. SVG 저장을 이용해 주세요.');
+      };
+      img.src = url;
+    }
+
+    function exportEditableLayeredSvg() {
+      const svgEl = document.getElementById('design-svg');
+      const { typo, style } = getActiveSelection();
+
+      // Clone SVG so we can serialize cleanly without altering live DOM attributes
+      const clonedSvg = svgEl.cloneNode(true);
+      const viewBox = clonedSvg.getAttribute('viewBox') || '0 0 1920 1080';
+      const [, , w, h] = viewBox.split(' ');
+      clonedSvg.setAttribute('width', w);
+      clonedSvg.setAttribute('height', h);
+      clonedSvg.removeAttribute('class');
+
+      const serializer = new XMLSerializer();
+      let svgString = serializer.serializeToString(clonedSvg);
+
+      // Ensure XML declaration for clean Adobe Illustrator & Figma import
+      if (!svgString.startsWith('<?xml')) {
+        svgString = '<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n' + svgString;
+      }
+
+      const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `layered-${typo.id}-${style.id}-${w}x${h}.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      showToast(`✒️ 4개 레이어가 분리된 편집용 SVG(${w}×${h})가 저장되었습니다!`);
+    }
+
+    function exportSelfContainedHtml() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(url);
+
+      showToast('⬇ 무료 정적 호스팅용 index.html 파일이 저장되었습니다.');
+    }
+
+    function copyTextareaContent(elementId, message) {
+      const el = document.getElementById(elementId);
+      el.select();
+      el.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast(message);
+      } catch (err) {
+        showToast('복사에 실패했습니다. 텍스트를 직접 선택해 복사해 주세요.');
+      }
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className =
+        'px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white shadow-xl transition-all duration-300 translate-y-2 opacity-0';
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
